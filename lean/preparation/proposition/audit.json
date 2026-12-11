@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "One choice gives an empty increment list and a full-turn return arc. The minimum gap can make the admissible class empty.",
+      "clause": "models-and-vacancy",
+      "conclusion": "The list fold records the first unoccupied attempt per arriving car. The conditioned subtype requires all cars to park and exactly the prescribed site to stay unused.",
+      "definitions": "Finite rows index each car’s ordered choices. Circular adjacency is clockwise distance and the leftover arc is the return gap.",
+      "dependencies": "The circular sweep lists one full circuit and the linear sweep ends at the street endpoint. Repeating the occupied last choice leaves the first-free rule unchanged.",
+      "hypotheses": "Admissibility requires each adjacent gap to reach the positive minimum and the total to leave that minimum for the return arc. Street rows have increasing ranks.",
+      "nonvacuity": "The definitions admit the parameters of the three-car example, and the count clause explicitly includes the infeasible branch.",
+      "quantifiers": "The outer binders range over all positive numbers of cars, choices and minimum gap, and every circular vacancy candidate.",
+      "scope_and_credit": "The authors give the circular model in Definitions One and Two and the ordered choice and forward search rule for the street in the introduction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A one-entry tuple has no consecutive pair. A fallback from positive rank must visit rank zero before reaching a smaller positive rank.",
+      "clause": "noncrossing-characterization",
+      "conclusion": "The left side includes the restricted sweep. The converse asserts that the tuple and vacancy conditions imply it.",
+      "definitions": "Cut rank is clockwise distance from the vacancy. Tuple avoidance is positivity and strict increase across consecutive ranks.",
+      "dependencies": "Occupied positions are the prefix of the same trace. The prescribed vacancy remains free at every fallback, so visiting it would end the sweep there.",
+      "hypotheses": "Both sides retain admissibility, success and the actual final vacancy. The fallback test applies when all choices were previously occupied.",
+      "nonvacuity": "The vacancy concerns the actual run of each preference. The three-car clause requires a positive noncrossing count.",
+      "quantifiers": "The equivalence ranges over every preference for each universally quantified circular vacancy.",
+      "scope_and_credit": "Open Problem Two asks explicitly for the preferences whose original tuples and trajectories avoid crossing the vacancy.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The cut rank recovers the original street rank even at the right endpoint. The extra gap is a full turn for a singleton row.",
+      "clause": "cut-bijection",
+      "conclusion": "Injectivity and the restricted image equivalence give both directions of the required bijection with the return-compatible street subtype.",
+      "definitions": "Street ranks run from one through the number of cars. The inverse lift adds the vacancy coordinate modulo the circular length.",
+      "dependencies": "Positive increasing ranks preserve successive clockwise spacing. The leftover circular arc is the length plus the first rank minus the last.",
+      "hypotheses": "The street preimage must park successfully and satisfy every row’s return gap. Ordinary linear success already includes linear spacing.",
+      "nonvacuity": "If circular spacing is infeasible the image must be empty. The three-car example requires a positive cut family.",
+      "quantifiers": "The lift is injective on all street preferences and the image of its restriction is characterized for every circular preference.",
+      "scope_and_credit": "The return gap specifies the linear subclass needed to answer the relation requested in Open Problem Two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The rank map treats the endpoint as an ordinary positive rank. A successful fallback may end there without passing the cut.",
+      "clause": "actual-landing-trace",
+      "conclusion": "Equality of arrival-order lists identifies each actual landing and each occupied prefix used by subsequent cars.",
+      "definitions": "The circular trace is an arrival-order list of optional landings. The map applies the cut rank to each present landing.",
+      "dependencies": "The two arrival folds use the same ordered choices and the same search order inside the street interval.",
+      "hypotheses": "Both street success and the return gap are retained as the domain of the bijection. The absence of a street landing is excluded by success.",
+      "nonvacuity": "The trace statement covers the entire noncrossing family through the image equivalence and includes the stated example.",
+      "quantifiers": "Trace agreement is required for every successful return-compatible street preference and each prescribed vacancy.",
+      "scope_and_credit": "The original problem asks about trajectories. The landing equality and sweep condition refer to the same literal input choices.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first car has an empty occupied set. The fallback branch with landing equal to the last choice cannot hold since the last choice is occupied there.",
+      "clause": "one-car-permutation-factors",
+      "conclusion": "The first branch is a directly selected free landing and the second branch is a first free fallback after all listed choices were occupied.",
+      "definitions": "The occupied set is the image of the earlier cars under this permutation. One-based positions are obtained from finite ranks.",
+      "dependencies": "Earlier listed choices are smaller than a direct landing because the row increases. Permutation injectivity makes each proposed landing free.",
+      "hypotheses": "Every row obeys increasing spacing. For the cut factor only, the filter imposes the extra return inequality.",
+      "nonvacuity": "Incompatible orders may contribute zero factors. Finite rows and permutations count actual feasible assignments of choices.",
+      "quantifiers": "For each permutation of street positions and each arriving car, the row count ranges over all finite rows of the fixed choice length.",
+      "scope_and_credit": "The introduction identifies enumeration by landing permutations. The frozen row tests specify the sum needed in the new boundary comparison.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When a car has no compatible row for a given permutation, a zero factor removes that order. An empty subclass is covered.",
+      "clause": "street-and-noncrossing-counts",
+      "conclusion": "The successful street count is the unfiltered sum. The noncrossing circular count is the filtered sum.",
+      "definitions": "The permutation sum counts street rows and its filtered form counts rows for the cut-compatible street class.",
+      "dependencies": "Every successful street run yields a unique permutation and each fixed order defines the occupied sets for its independently counted row choices.",
+      "hypotheses": "Ordinary street success keeps its gap condition. The cut-compatible class adds the return test and uses the preceding bijection.",
+      "nonvacuity": "All rows and permutations are finite and the assertions count the actual families rather than postulating the existence of a counting expression.",
+      "quantifiers": "Both count identities hold at all positive parameter values and for any prescribed actual circular vacancy.",
+      "scope_and_credit": "The finite enumeration implements the quantitative part of Open Problem Two and is distinct from the already established circular cardinality.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the feasibility threshold the binomial is one. Below it there is no admissible circular row.",
+      "clause": "conditioned-circular-count",
+      "conclusion": "The main conjunction equates the full vacancy-family count to the closed formula in the feasible case and zero otherwise.",
+      "definitions": "The full count is the cardinality of the conditioned subtype. The closed expression raises the binomial factor to the number of cars.",
+      "dependencies": "The original theorem uses rotation and divides the preference count equally across vacancy classes. Remark One gives the empty case.",
+      "hypotheses": "The formula’s positive branch requires circle length at least the product of the number of choices and the minimum gap.",
+      "nonvacuity": "The feasibility test is inside the formula, allowing the universal result to cover both feasible and infeasible parameters.",
+      "quantifiers": "The circular cardinality is specified for every vacancy and all positive numbers of cars, choices and minimum required gap.",
+      "scope_and_credit": "The authors already proved this comparison baseline in Theorem One, with the infeasible branch explained in Remark One.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Using integers retains the sign across empty or unequal model ranges. The excluded subset count is nonnegative by inclusion.",
+      "clause": "signed-boundary-comparisons",
+      "conclusion": "The integer differences use the closed circular formula minus respectively the filtered or unfiltered permutation sum.",
+      "definitions": "The first difference subtracts the literal noncrossing subfamily. The second subtracts the ordinary successful street count.",
+      "dependencies": "The differences use the preceding three count identities and distinguish discarded circular preferences from the ordinary two-model comparison.",
+      "hypotheses": "Only the comparison to the noncrossing count uses the return-gap compatible street subclass.",
+      "nonvacuity": "With either model empty these expressions remain defined without any additional inequality hypothesis.",
+      "quantifiers": "Both differences are required for all the positive parameter triples and every circular vacancy.",
+      "scope_and_credit": "The opening sentence of Open Problem Two asks to quantify the boundary effect. The two comparisons make this precise.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "There are four circle spots and three street spots. Each increasing street pair satisfies the return condition at unit gap.",
+      "clause": "three-car-example",
+      "conclusion": "The circular count is four hundred thirty-two and the other two counts are each twenty-four.",
+      "definitions": "The three values count the full conditioned circular family, its noncrossing subfamily and ordinary successful street preferences.",
+      "dependencies": "The reported circular and linear counts are from the paper. The return compatibility in this example identifies the cut and street counts.",
+      "hypotheses": "The number of cars, number of choices and minimum gap are jointly fixed by the implication’s three premises.",
+      "nonvacuity": "All three values in this particular instance are positive, while the general obligations retain other positive parameter triples.",
+      "quantifiers": "The implication specializes to three cars, two choices and unit gap and still holds for each prescribed vacancy.",
+      "scope_and_credit": "The authors report the full conditioned and unfiltered values. The cut value is an instance of the boundary correspondence to be established.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "b2366a8ad1726cecd15b694d8a59d6bcd77ccf2cbe73ca8e3b5b794b8d940b30",
+  "repository": "lean4human/L4H-20261211-092101-39D0-CircularAndLinearParkingBoundaryEffect",
+  "reviewer_operation": "site-review-L6zC2ejL7UDzSGTGbLX815Djnr-1n2idErd4fG2sbl8",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The original paper separately poses the boundary effect in Open Problem Two on page four. The frozen source and Lean retain the characterization of the literal noncrossing preferences, the relation to successful street parking, preservation of the actual run, and a quantitative comparison. The permutation sum instantiates the introduction’s enumeration method. The circular baseline uses Theorem One and the empty case in Remark One. The example records the original values and the corresponding cut count. Open Problems One and Three pose independently numbered tasks.",
+  "source_digest": "d81e42de65b14acc0632f27dd33bea6d603deb4d59d0b0044b2c1f5dda8eb0eb",
+  "target_id": "proposition"
+}
