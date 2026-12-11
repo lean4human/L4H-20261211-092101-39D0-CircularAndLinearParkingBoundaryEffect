@@ -24,6 +24,30 @@
           "value": "刻画沿空位切开后仍保持原有选择和停车轨迹的配置，可以明确边界带来的限制，并给出与通常线形模型比较的精确计数。"
         }
       },
+      "review": {
+        "boundary_cases": "The target handles one choice, minimal positive sizes and infeasible spacing. The formula uses the theorem’s positive branch and the empty circular model on the complementary branch.",
+        "correspondence": {
+          "conclusion": "The target states the noncrossing criterion, both directions of the cut correspondence, preservation of the actual trace, explicit counts and the numerical example.",
+          "correspondence": "Circular spacing becomes linear spacing together with the return constraint. Each landing permutation fixes the successive occupied sets and determines the row factors.",
+          "definitions": "Use ordered clockwise gaps from Definitions One and Two, the introduction’s linear priority rule, and ranks measured clockwise from the prescribed vacancy.",
+          "hypotheses": "The number of cars, the number of choices and the gap are positive integers. The circle has one more site than the street and its actual vacancy is prescribed.",
+          "reviewer": "site-review-L6zC2ejL7UDzSGTGbLX815Djnr-1n2idErd4fG2sbl8",
+          "scope": "The finite permutation formula specifies the comparison in Open Problem Two. The fixed-increment classical bijection and refined statistics are separately numbered questions.",
+          "source_statement": "Page four, Open Problem Two, asks to characterize tuples and trajectories that avoid the vacancy, relate them to the linear model, and quantify the boundary effect."
+        },
+        "dependencies": "Definitions One and Two give the original priority and fallback rules. Theorem One and Remark One give the circular baseline. The general cut and linear comparison remain obligations.",
+        "domains": "Circular spots are residues at the circular length, street spots are positive ranks at most the number of cars, and indexed tuples retain the original order.",
+        "evidence": {
+          "audit_sha256": "3a9ef8ca10ee3e1ac2e96da81cd5f84f903a03c287a10296ee1dd4a15070830a",
+          "owner_pull_request": 1,
+          "proposal_sha256": "b2366a8ad1726cecd15b694d8a59d6bcd77ccf2cbe73ca8e3b5b794b8d940b30"
+        },
+        "nonvacuity": "The question retains the nonzero three-car example and gives zero when the circle cannot fit the spacing. The factors are cardinalities of actual finite row subtypes.",
+        "preparer": "site-publication-cbf24fee7477be31b9124bf5d9553cdfaaec8e8c",
+        "reviewer": "site-review-L6zC2ejL7UDzSGTGbLX815Djnr-1n2idErd4fG2sbl8",
+        "source_sha256": "d81e42de65b14acc0632f27dd33bea6d603deb4d59d0b0044b2c1f5dda8eb0eb",
+        "target_digest": "5896a68ca1ff4007549b7a88e54aed1f4f87c02bb0d5ff352b3f69f5af882048"
+      },
       "source": {
         "authors": [
           "Asma Recioui",
@@ -36,7 +60,7 @@
         "revision": "cbf24fee7477be31b9124bf5d9553cdfaaec8e8c",
         "sha256": "d81e42de65b14acc0632f27dd33bea6d603deb4d59d0b0044b2c1f5dda8eb0eb"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "5896a68ca1ff4007549b7a88e54aed1f4f87c02bb0d5ff352b3f69f5af882048"
     }
   }
