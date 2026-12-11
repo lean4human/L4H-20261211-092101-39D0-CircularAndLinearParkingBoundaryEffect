@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-092101-39D0-CircularAndLinearParkingBoundaryEffect",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Characterize the circular preferences, conditioned on vacancy $j$, whose ordered tuples and parking trajectories avoid crossing $j$. To cut the circle, give $j$ rank zero and label its successive clockwise neighbours $1,\\ldots,n$. A tuple avoids the cut when all its choices have positive and strictly increasing ranks. A fallback sweep avoids the cut when it does not visit rank zero. Show that, in the conditioned family, the tuple condition already guarantees the sweep condition.\n\nShow that cutting at $j$ bijects this family with the successful linear preferences in which each row $(a_1,\\ldots,a_s)$ satisfies $a_s+d\\le a_1+m$. The inverse takes each linear position $r$ to $j+r$ modulo $m$. Under this correspondence every actual landing position is preserved in cut coordinates.\n\nQuantify the effect by giving the count of the noncrossing family and comparing it with both the full conditioned circular count and the ordinary successful linear count. For an explicit finite formula, let $\\pi$ run over permutations of the linear spots, viewed as landing orders. Before car $i$ parks in this order, let $O_i=\\{\\pi(k):1\\le k<i\\}$. Count the increasing rows $a=(a_1,\\ldots,a_s)$ with gaps at least $d$ that satisfy either of these conditions.\n\n- The row contains $\\pi(i)$, and every row entry less than $\\pi(i)$ belongs to $O_i$.\n- Every entry of the row belongs to $O_i$, and $a_s\\le\\pi(i)$ with every position from $a_s$ through $\\pi(i)-1$ in $O_i$.\n\nLet $W_i(\\pi)$ be the number of such rows and $W_i^{\\mathrm{cut}}(\\pi)$ be the number with the additional return-gap inequality $a_s+d\\le a_1+m$. Show that the ordinary linear count is $L=\\sum_\\pi\\prod_{i=1}^n W_i(\\pi)$ and the noncrossing count is $B=\\sum_\\pi\\prod_{i=1}^n W_i^{\\mathrm{cut}}(\\pi)$. The paper gives the full conditioned circular count $C=m^{n-1}\\binom{m-sd+s-1}{s-1}^{\\,n}$ when $m\\ge sd$, and $C=0$ otherwise. The two comparisons are $C-B$ for the conditioned preferences discarded by the cut and $C-L$ for the difference from the ordinary linear model. In the example $n=3$, $s=2$, $d=1$, recover $C=432$ and $B=L=24$.",
+          "title": "The boundary effect in circular and linear parking with multiple choices",
+          "value": "Characterizing the original preferences and parking runs that survive a cut at the vacancy makes the boundary restriction explicit and gives exact counts for comparison with the ordinary linear model."
+        },
+        "zh": {
+          "statement": "刻画在空位为 $j$ 的圆周配置中，有序选择元组和停车轨迹都不跨越 $j$ 的配置。沿 $j$ 切开圆周，将 $j$ 编为零，并沿顺时针方向把其余车位依次编为 $1,\\ldots,n$。若一个元组的各选择编号均为正且严格递增，则该元组不跨越切口。若从末选出发的补充搜索没有经过零号位，则该搜索不跨越切口。证明在指定空位的配置中，元组条件已经保证搜索条件。\n\n证明沿 $j$ 切开给出上述配置与一类成功线形配置的双射，其中每辆车的元组 $(a_1,\\ldots,a_s)$ 都满足 $a_s+d\\le a_1+m$。逆映射把线形车位 $r$ 送到模 $m$ 的 $j+r$。在切开后的编号中，这一对应保持每辆车的实际停车位置。\n\n求不跨越切口的配置数，并将其与指定空位的全体圆周配置数、通常的成功线形配置数比较。为给出显式有限求和式，令 $\\pi$ 遍历线形车位的排列，将其视为各车停车位置的顺序。记第 $i$ 辆车停车前的占用集合为 $O_i=\\{\\pi(k):1\\le k<i\\}$。对每辆车，计数相邻间距至少为 $d$ 且满足下列任一条件的递增元组 $a=(a_1,\\ldots,a_s)$。\n\n- 元组含有 $\\pi(i)$，并且所有小于 $\\pi(i)$ 的元组元素都属于 $O_i$。\n- 元组的全部元素都属于 $O_i$，且 $a_s\\le\\pi(i)$，从 $a_s$ 到 $\\pi(i)-1$ 的所有车位都属于 $O_i$。\n\n记这种元组的数目为 $W_i(\\pi)$，再记其中满足回程间距不等式 $a_s+d\\le a_1+m$ 的元组数为 $W_i^{\\mathrm{cut}}(\\pi)$。证明通常的线形配置数为 $L=\\sum_\\pi\\prod_{i=1}^n W_i(\\pi)$，不跨越切口的配置数为 $B=\\sum_\\pi\\prod_{i=1}^n W_i^{\\mathrm{cut}}(\\pi)$。由论文的计数，当 $m\\ge sd$ 时，指定空位的全体圆周配置数为 $C=m^{n-1}\\binom{m-sd+s-1}{s-1}^{\\,n}$，其余情形下 $C=0$。因此 $C-B$ 是切开时排除的圆周配置数，$C-L$ 是与通常的线形模型的计数之差。对论文中的 $n=3$、$s=2$、$d=1$，复核 $C=432$ 及 $B=L=24$。",
+          "title": "多选择停车的圆周与线形边界效应",
+          "value": "刻画沿空位切开后仍保持原有选择和停车轨迹的配置，可以明确边界带来的限制，并给出与通常线形模型比较的精确计数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Asma Recioui",
+          "Hacène Belbachir",
+          "Abdelhakim AitZai"
+        ],
+        "locator": "Section Five, Open Problem Two, page four",
+        "path": "README.md",
+        "prior_credit": "Recioui, Belbachir and AitZai posed the boundary question, proved the count with a prescribed circular vacancy, and reported the linear enumeration in the three-car example.",
+        "revision": "cbf24fee7477be31b9124bf5d9553cdfaaec8e8c",
+        "sha256": "d81e42de65b14acc0632f27dd33bea6d603deb4d59d0b0044b2c1f5dda8eb0eb"
+      },
+      "state": "preparing",
+      "target_digest": "5896a68ca1ff4007549b7a88e54aed1f4f87c02bb0d5ff352b3f69f5af882048"
+    }
+  }
 }
