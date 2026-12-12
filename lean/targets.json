@@ -33,11 +33,11 @@
         "locator": "Section Five, Open Problem Two, page four",
         "path": "README.md",
         "prior_credit": "Recioui, Belbachir and AitZai posed the boundary question, proved the count with a prescribed circular vacancy, and reported the linear enumeration in the three-car example.",
-        "revision": "cbf24fee7477be31b9124bf5d9553cdfaaec8e8c",
-        "sha256": "d81e42de65b14acc0632f27dd33bea6d603deb4d59d0b0044b2c1f5dda8eb0eb"
+        "revision": "4ed385719d9ae70e1e7a83c26bdb07e0f0738cd8",
+        "sha256": "4cc5d3fb74df6bc9227a4afe4da253327544b2d5f0798ab3bf4114c891237fdb"
       },
       "state": "preparing",
-      "target_digest": "5896a68ca1ff4007549b7a88e54aed1f4f87c02bb0d5ff352b3f69f5af882048"
+      "target_digest": "0d36376910ba5b549f9de84aeb28b0c2b3489dd6b161141c380d241380abd0a7"
     }
   }
 }
