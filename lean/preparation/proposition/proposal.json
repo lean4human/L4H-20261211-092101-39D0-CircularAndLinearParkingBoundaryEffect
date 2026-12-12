@@ -1,0 +1,131 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n,s,d$ be positive integers and put $m=n+1$. There are $n$ cars in arrival order and $m$ circular spots labelled by $\\mathbb Z/m\\mathbb Z$. Each circular tuple consists of $s$ ordered choices with clockwise gaps $k_1,\\ldots,k_{s-1}\\ge d$ and $\\sum_{t=1}^{s-1}k_t+d\\le m$. The last inequality gives the return gap from the last choice to the first. The cars test their choices in order. If all choices are occupied, the car searches clockwise from its last choice for the first free spot. Every circular run parks all cars and leaves a unique vacancy $E$. Fix any circular spot $j$ and condition on $E=j$.\n\nOn the linear street the spots are $1,\\ldots,n$. The choices in each tuple are increasing, with consecutive gaps at least $d$. The same priority rule applies, followed by a forward search from the last choice, stopping at the right endpoint of the street. A linear preference is successful when all cars park.",
+      "id": "models-and-vacancy",
+      "lean_fragment": "  ∀ (n s d : ℕ), 1 ≤ n → 1 ≤ s → 1 ≤ d →\n  ∀ j : Fin (n + 1),\n  let m := n + 1\n  let CircularRow := Fin s → Fin (n + 1)\n  let LinearRow := Fin s → Fin n\n  let CircularPreference := Fin n → CircularRow\n  let LinearPreference := Fin n → LinearRow\n  let distance : ℕ → ℕ → ℕ := fun fromSpot toSpot =>\n    (toSpot + m - fromSpot) % m\n  let circularChoices : CircularRow → List ℕ := fun row =>\n    (List.ofFn row).map fun p => p.val\n  let linearRank : Fin n → ℕ := fun p => p.val + 1\n  let linearChoices : LinearRow → List ℕ := fun row =>\n    (List.ofFn row).map linearRank\n  let firstChoice : List ℕ → ℕ := fun picks => picks.head?.getD 0\n  let lastChoice : List ℕ → ℕ := fun picks => picks.getLast?.getD 0\n  let successive : List ℕ → List (ℕ × ℕ) := fun picks =>\n    picks.zip picks.tail\n  let circularAdmissible : CircularRow → Prop := fun row =>\n    let gaps := (successive (circularChoices row)).map (fun pair =>\n      distance pair.1 pair.2)\n    (∀ g ∈ gaps, d ≤ g) ∧ gaps.sum + d ≤ m\n  let linearAdmissible : LinearRow → Prop := fun row =>\n    ∀ pair ∈ successive (linearChoices row), pair.1 + d ≤ pair.2\n  let returnGap : LinearRow → Prop := fun row =>\n    let picks := linearChoices row\n    lastChoice picks + d ≤ firstChoice picks + m\n  let run : List (List ℕ) → List (Option ℕ) := fun queues =>\n    queues.foldl (fun trace attempts =>\n      trace ++ [attempts.find? (fun p => !(trace.contains (some p)))]) []\n  let circularRun : CircularPreference → List (Option ℕ) := fun prefs =>\n    run (List.ofFn (fun i : Fin n =>\n      let picks := circularChoices (prefs i)\n      picks ++ (List.range m).map (fun offset => (lastChoice picks + offset) % m)))\n  let linearRun : LinearPreference → List (Option ℕ) := fun prefs =>\n    run (List.ofFn (fun i : Fin n =>\n      let picks := linearChoices (prefs i)\n      picks ++ (List.range (n + 1 - lastChoice picks)).map\n        (fun offset => lastChoice picks + offset)))\n  let conditioned : CircularPreference → Prop := fun prefs =>\n    (∀ i, circularAdmissible (prefs i)) ∧\n      none ∉ circularRun prefs ∧ some j.val ∉ circularRun prefs",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Characterize the circular preferences, conditioned on vacancy $j$, whose ordered tuples and parking trajectories avoid crossing $j$. To cut the circle, give $j$ rank zero and label its successive clockwise neighbours $1,\\ldots,n$. A tuple avoids the cut when all its choices have positive and strictly increasing ranks. A fallback sweep avoids the cut when it does not visit rank zero. Show that, in the conditioned family, the tuple condition already guarantees the sweep condition.",
+      "id": "noncrossing-characterization",
+      "lean_fragment": "  (∀ prefs, avoidsCut prefs ↔ conditioned prefs ∧ tuplesAvoidCut prefs) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A fallback sweep avoids the cut when it does not visit rank zero. Show that, in the conditioned family, the tuple condition already guarantees the sweep condition.",
+      "id": "fallback-sweep-at-the-vacancy",
+      "lean_fragment": "  let sweepsAvoidCut : CircularPreference → Prop := fun prefs =>\n    let landings := circularRun prefs\n    ∀ i : Fin n,\n      let picks := circularChoices (prefs i)\n      (∀ p ∈ picks, some p ∈ landings.take i.val) →\n      ∃ landing : ℕ,\n        (landings[i.val]?).getD none = some landing ∧\n        distance j.val (lastChoice picks) ≤ distance j.val landing",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that cutting at $j$ bijects this family with the successful linear preferences in which each row $(a_1,\\ldots,a_s)$ satisfies $a_s+d\\le a_1+m$. The inverse takes each linear position $r$ to $j+r$ modulo $m$. Under this correspondence every actual landing position is preserved in cut coordinates.",
+      "id": "cut-bijection",
+      "lean_fragment": "  Function.Injective lift ∧\n  (∀ prefs, avoidsCut prefs ↔\n    ∃ street, parksOnStreet street ∧ fitsCircle street ∧ lift street = prefs) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that cutting at $j$ bijects this family with the successful linear preferences in which each row $(a_1,\\ldots,a_s)$ satisfies $a_s+d\\le a_1+m$. The inverse takes each linear position $r$ to $j+r$ modulo $m$. Under this correspondence every actual landing position is preserved in cut coordinates.",
+      "id": "actual-landing-trace",
+      "lean_fragment": "  (∀ street, parksOnStreet street → fitsCircle street →\n    (circularRun (lift street)).map (fun spot => spot.map (distance j.val)) =\n      linearRun street) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Quantify the effect by giving the count of the noncrossing family and comparing it with both the full conditioned circular count and the ordinary successful linear count. For an explicit finite formula, let $\\pi$ run over permutations of the linear spots, viewed as landing orders. Before car $i$ parks in this order, let $O_i=\\{\\pi(k):1\\le k<i\\}$. Count the increasing rows $a=(a_1,\\ldots,a_s)$ with gaps at least $d$ that satisfy either of these conditions.\n\n- The row contains $\\pi(i)$, and every row entry less than $\\pi(i)$ belongs to $O_i$.\n- Every entry of the row belongs to $O_i$, and $a_s\\le\\pi(i)$ with every position from $a_s$ through $\\pi(i)-1$ in $O_i$.\n\nLet $W_i(\\pi)$ be the number of such rows and $W_i^{\\mathrm{cut}}(\\pi)$ be the number with the additional return-gap inequality $a_s+d\\le a_1+m$. Show that the ordinary linear count is $L=\\sum_\\pi\\prod_{i=1}^n W_i(\\pi)$ and the noncrossing count is $B=\\sum_\\pi\\prod_{i=1}^n W_i^{\\mathrm{cut}}(\\pi)$. The paper gives the full conditioned circular count $C=m^{n-1}\\binom{m-sd+s-1}{s-1}^{\\,n}$ when $m\\ge sd$, and $C=0$ otherwise. The two comparisons are $C-B$ for the conditioned preferences discarded by the cut and $C-L$ for the difference from the ordinary linear model. In the example $n=3$, $s=2$, $d=1$, recover $C=432$ and $B=L=24$.",
+      "id": "one-car-permutation-factors",
+      "lean_fragment": "  let landsAt : Equiv.Perm (Fin n) → Fin n → LinearRow → Prop :=\n    fun perm i row =>\n      let picks := linearChoices row\n      let spot := linearRank (perm i)\n      let occupied : ℕ → Prop := fun p =>\n        ∃ k : Fin n, k.val < i.val ∧ p = linearRank (perm k)\n      (spot ∈ picks ∧ ∀ p ∈ picks, p < spot → occupied p) ∨\n      ((∀ p ∈ picks, occupied p) ∧ lastChoice picks ≤ spot ∧\n        ∀ p : ℕ, lastChoice picks ≤ p → p < spot → occupied p)\n  let permutationCount : (LinearRow → Prop) → ℕ := fun filter =>\n    Finset.sum (Finset.univ : Finset (Equiv.Perm (Fin n))) (fun perm =>\n      Finset.prod (Finset.univ : Finset (Fin n)) (fun i =>\n        Nat.card {row : LinearRow // linearAdmissible row ∧ filter row ∧\n          landsAt perm i row}))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $W_i(\\pi)$ be the number of such rows and $W_i^{\\mathrm{cut}}(\\pi)$ be the number with the additional return-gap inequality $a_s+d\\le a_1+m$. Show that the ordinary linear count is $L=\\sum_\\pi\\prod_{i=1}^n W_i(\\pi)$ and the noncrossing count is $B=\\sum_\\pi\\prod_{i=1}^n W_i^{\\mathrm{cut}}(\\pi)$. The paper gives the full conditioned circular count $C=m^{n-1}\\binom{m-sd+s-1}{s-1}^{\\,n}$ when $m\\ge sd$, and $C=0$ otherwise. The two comparisons are $C-B$ for the conditioned preferences discarded by the cut and $C-L$ for the difference from the ordinary linear model. In the example $n=3$, $s=2$, $d=1$, recover $C=432$ and $B=L=24$.",
+      "id": "street-and-noncrossing-counts",
+      "lean_fragment": "  let noncrossingCount := Nat.card {prefs : CircularPreference // avoidsCut prefs}\n  let linearCount := Nat.card {prefs : LinearPreference // parksOnStreet prefs}\n  let cutFormula := permutationCount returnGap\n  let linearFormula := permutationCount (fun _ => True)\n  (∀ prefs, avoidsCut prefs ↔ conditioned prefs ∧ tuplesAvoidCut prefs) ∧\n  Function.Injective lift ∧\n  (∀ prefs, avoidsCut prefs ↔\n    ∃ street, parksOnStreet street ∧ fitsCircle street ∧ lift street = prefs) ∧\n  (∀ street, parksOnStreet street → fitsCircle street →\n    (circularRun (lift street)).map (fun spot => spot.map (distance j.val)) =\n      linearRun street) ∧\n  circularCount = circleFormula ∧\n  noncrossingCount = cutFormula ∧\n  linearCount = linearFormula ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $W_i(\\pi)$ be the number of such rows and $W_i^{\\mathrm{cut}}(\\pi)$ be the number with the additional return-gap inequality $a_s+d\\le a_1+m$. Show that the ordinary linear count is $L=\\sum_\\pi\\prod_{i=1}^n W_i(\\pi)$ and the noncrossing count is $B=\\sum_\\pi\\prod_{i=1}^n W_i^{\\mathrm{cut}}(\\pi)$. The paper gives the full conditioned circular count $C=m^{n-1}\\binom{m-sd+s-1}{s-1}^{\\,n}$ when $m\\ge sd$, and $C=0$ otherwise. The two comparisons are $C-B$ for the conditioned preferences discarded by the cut and $C-L$ for the difference from the ordinary linear model. In the example $n=3$, $s=2$, $d=1$, recover $C=432$ and $B=L=24$.",
+      "id": "conditioned-circular-count",
+      "lean_fragment": "  let circleFormula : ℕ :=\n    if s * d ≤ m then m ^ (n - 1) * (Nat.choose (m - s * d + s - 1) (s - 1)) ^ n\n    else 0\n  let circularCount := Nat.card {prefs : CircularPreference // conditioned prefs}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $W_i(\\pi)$ be the number of such rows and $W_i^{\\mathrm{cut}}(\\pi)$ be the number with the additional return-gap inequality $a_s+d\\le a_1+m$. Show that the ordinary linear count is $L=\\sum_\\pi\\prod_{i=1}^n W_i(\\pi)$ and the noncrossing count is $B=\\sum_\\pi\\prod_{i=1}^n W_i^{\\mathrm{cut}}(\\pi)$. The paper gives the full conditioned circular count $C=m^{n-1}\\binom{m-sd+s-1}{s-1}^{\\,n}$ when $m\\ge sd$, and $C=0$ otherwise. The two comparisons are $C-B$ for the conditioned preferences discarded by the cut and $C-L$ for the difference from the ordinary linear model. In the example $n=3$, $s=2$, $d=1$, recover $C=432$ and $B=L=24$.",
+      "id": "signed-boundary-comparisons",
+      "lean_fragment": "  (circularCount : ℤ) - (noncrossingCount : ℤ) = (circleFormula : ℤ) - (cutFormula : ℤ) ∧\n  (circularCount : ℤ) - (linearCount : ℤ) = (circleFormula : ℤ) - (linearFormula : ℤ) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $W_i(\\pi)$ be the number of such rows and $W_i^{\\mathrm{cut}}(\\pi)$ be the number with the additional return-gap inequality $a_s+d\\le a_1+m$. Show that the ordinary linear count is $L=\\sum_\\pi\\prod_{i=1}^n W_i(\\pi)$ and the noncrossing count is $B=\\sum_\\pi\\prod_{i=1}^n W_i^{\\mathrm{cut}}(\\pi)$. The paper gives the full conditioned circular count $C=m^{n-1}\\binom{m-sd+s-1}{s-1}^{\\,n}$ when $m\\ge sd$, and $C=0$ otherwise. The two comparisons are $C-B$ for the conditioned preferences discarded by the cut and $C-L$ for the difference from the ordinary linear model. In the example $n=3$, $s=2$, $d=1$, recover $C=432$ and $B=L=24$.",
+      "id": "three-car-example",
+      "lean_fragment": "  (n = 3 → s = 2 → d = 1 →\n    circularCount = 432 ∧ noncrossingCount = 24 ∧ linearCount = 24)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-4ed385719d9ae70e1e7a83c26bdb07e0f0738cd8",
+  "reading": {
+    "en": {
+      "contribution": "The target characterizes the surviving circular preferences and pairs them with successful street preferences whose last and first choices leave enough room around the circle. It then counts the two street families by summing over orders of actual landings.",
+      "credit": "Asma Recioui, Hacène Belbachir and Abdelhakim AitZai posed the boundary question in Open Problem Two of their preprint. They proved the prescribed vacancy count on the circle and reported the ordinary street count in the three car example.",
+      "motivation": "A cut at the actual vacancy can preserve both the ordered choices and the way each car reaches its parking spot. Counting the preferences that survive this cut measures the effect of replacing the circle with a street.",
+      "statement": "Characterize the circular preferences, conditioned on vacancy $j$, whose ordered tuples and parking trajectories avoid crossing $j$. To cut the circle, give $j$ rank zero and label its successive clockwise neighbours $1,\\ldots,n$. A tuple avoids the cut when all its choices have positive and strictly increasing ranks. A fallback sweep avoids the cut when it does not visit rank zero. Show that, in the conditioned family, the tuple condition already guarantees the sweep condition.\n\nShow that cutting at $j$ bijects this family with the successful linear preferences in which each row $(a_1,\\ldots,a_s)$ satisfies $a_s+d\\le a_1+m$. The inverse takes each linear position $r$ to $j+r$ modulo $m$. Under this correspondence every actual landing position is preserved in cut coordinates.\n\nQuantify the effect by giving the count of the noncrossing family and comparing it with both the full conditioned circular count and the ordinary successful linear count. For an explicit finite formula, let $\\pi$ run over permutations of the linear spots, viewed as landing orders. Before car $i$ parks in this order, let $O_i=\\{\\pi(k):1\\le k<i\\}$. Count the increasing rows $a=(a_1,\\ldots,a_s)$ with gaps at least $d$ that satisfy either of these conditions.\n\n- The row contains $\\pi(i)$, and every row entry less than $\\pi(i)$ belongs to $O_i$.\n- Every entry of the row belongs to $O_i$, and $a_s\\le\\pi(i)$ with every position from $a_s$ through $\\pi(i)-1$ in $O_i$.\n\nLet $W_i(\\pi)$ be the number of such rows and $W_i^{\\mathrm{cut}}(\\pi)$ be the number with the additional return-gap inequality $a_s+d\\le a_1+m$. Show that the ordinary linear count is $L=\\sum_\\pi\\prod_{i=1}^n W_i(\\pi)$ and the noncrossing count is $B=\\sum_\\pi\\prod_{i=1}^n W_i^{\\mathrm{cut}}(\\pi)$. The paper gives the full conditioned circular count $C=m^{n-1}\\binom{m-sd+s-1}{s-1}^{\\,n}$ when $m\\ge sd$, and $C=0$ otherwise. The two comparisons are $C-B$ for the conditioned preferences discarded by the cut and $C-L$ for the difference from the ordinary linear model. In the example $n=3$, $s=2$, $d=1$, recover $C=432$ and $B=L=24$.",
+      "title": "The boundary effect in circular and linear parking with multiple choices"
+    },
+    "zh": {
+      "contribution": "目标刻画切开后仍保留的圆周配置，并将其逐一对应到成功停车且末选回到首选时仍满足最小间距的线形配置。随后按实际停车位置的排列求和，得到两类线形计数。",
+      "credit": "Asma Recioui、Hacène Belbachir 和 Abdelhakim AitZai 在预印本的开放问题二提出边界问题。他们证明了指定圆周空位时的计数，并报告了三辆车示例中的普通线形计数。",
+      "motivation": "在实际空位处切开圆周，可以辨明哪些有序选择及逐车停车轨迹能保留到线形街道上。统计切开后仍保留的配置，可以衡量街道边界对停车计数的影响。",
+      "statement": "刻画在空位为 $j$ 的圆周配置中，有序选择元组和停车轨迹都不跨越 $j$ 的配置。沿 $j$ 切开圆周，将 $j$ 编为零，并沿顺时针方向把其余车位依次编为 $1,\\ldots,n$。若一个元组的各选择编号均为正且严格递增，则该元组不跨越切口。若从末选出发的补充搜索没有经过零号位，则该搜索不跨越切口。证明在指定空位的配置中，元组条件已经保证搜索条件。\n\n证明沿 $j$ 切开给出上述配置与一类成功线形配置的双射，其中每辆车的元组 $(a_1,\\ldots,a_s)$ 都满足 $a_s+d\\le a_1+m$。逆映射把线形车位 $r$ 送到模 $m$ 的 $j+r$。在切开后的编号中，这一对应保持每辆车的实际停车位置。\n\n求不跨越切口的配置数，并将其与指定空位的全体圆周配置数、通常的成功线形配置数比较。为给出显式有限求和式，令 $\\pi$ 遍历线形车位的排列，将其视为各车停车位置的顺序。记第 $i$ 辆车停车前的占用集合为 $O_i=\\{\\pi(k):1\\le k<i\\}$。对每辆车，计数相邻间距至少为 $d$ 且满足下列任一条件的递增元组 $a=(a_1,\\ldots,a_s)$。\n\n- 元组含有 $\\pi(i)$，并且所有小于 $\\pi(i)$ 的元组元素都属于 $O_i$。\n- 元组的全部元素都属于 $O_i$，且 $a_s\\le\\pi(i)$，从 $a_s$ 到 $\\pi(i)-1$ 的所有车位都属于 $O_i$。\n\n记这种元组的数目为 $W_i(\\pi)$，再记其中满足回程间距不等式 $a_s+d\\le a_1+m$ 的元组数为 $W_i^{\\mathrm{cut}}(\\pi)$。证明通常的线形配置数为 $L=\\sum_\\pi\\prod_{i=1}^n W_i(\\pi)$，不跨越切口的配置数为 $B=\\sum_\\pi\\prod_{i=1}^n W_i^{\\mathrm{cut}}(\\pi)$。由论文的计数，当 $m\\ge sd$ 时，指定空位的全体圆周配置数为 $C=m^{n-1}\\binom{m-sd+s-1}{s-1}^{\\,n}$，其余情形下 $C=0$。因此 $C-B$ 是切开时排除的圆周配置数，$C-L$ 是与通常的线形模型的计数之差。对论文中的 $n=3$、$s=2$、$d=1$，复核 $C=432$ 及 $B=L=24$。",
+      "title": "多选择停车的圆周与线形边界效应"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-092101-39D0-CircularAndLinearParkingBoundaryEffect",
+  "review_scope": {
+    "boundary_cases": "The target handles one choice, minimal positive sizes and infeasible spacing. The formula uses the theorem’s positive branch and the empty circular model on the complementary branch.",
+    "correspondence": {
+      "conclusion": "The target states the noncrossing criterion, both directions of the cut correspondence, preservation of the actual trace, explicit counts and the numerical example.",
+      "correspondence": "Circular spacing becomes linear spacing together with the return constraint. Each landing permutation fixes the successive occupied sets and determines the row factors.",
+      "definitions": "Use ordered clockwise gaps from Definitions One and Two, the introduction’s linear priority rule, and ranks measured clockwise from the prescribed vacancy.",
+      "hypotheses": "The number of cars, the number of choices and the gap are positive integers. The circle has one more site than the street and its actual vacancy is prescribed.",
+      "reviewer": "site-review-Z7uWfhnOIdRBjHPP0lS7P7AUWEEeSIhzVnJGd5BTn7s",
+      "scope": "The finite permutation formula specifies the comparison in Open Problem Two. The fixed-increment classical bijection and refined statistics are separately numbered questions.",
+      "source_statement": "Page four, Open Problem Two, asks to characterize tuples and trajectories that avoid the vacancy, relate them to the linear model, and quantify the boundary effect."
+    },
+    "dependencies": "Definitions One and Two give the original priority and fallback rules. Theorem One and Remark One give the circular baseline. The general cut and linear comparison remain obligations.",
+    "domains": "Circular spots are residues at the circular length, street spots are positive ranks at most the number of cars, and indexed tuples retain the original order.",
+    "nonvacuity": "The question retains the nonzero three-car example and gives zero when the circle cannot fit the spacing. The factors are cardinalities of actual finite row subtypes.",
+    "preparer": "site-publication-4ed385719d9ae70e1e7a83c26bdb07e0f0738cd8",
+    "reviewer": "site-review-Z7uWfhnOIdRBjHPP0lS7P7AUWEEeSIhzVnJGd5BTn7s",
+    "source_sha256": "4cc5d3fb74df6bc9227a4afe4da253327544b2d5f0798ab3bf4114c891237fdb",
+    "target_digest": "0d36376910ba5b549f9de84aeb28b0c2b3489dd6b161141c380d241380abd0a7"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Asma Recioui",
+      "Hacène Belbachir",
+      "Abdelhakim AitZai"
+    ],
+    "locator": "Section Five, Open Problem Two, page four",
+    "path": "README.md",
+    "prior_credit": "Recioui, Belbachir and AitZai posed the boundary question, proved the count with a prescribed circular vacancy, and reported the linear enumeration in the three-car example.",
+    "revision": "4ed385719d9ae70e1e7a83c26bdb07e0f0738cd8",
+    "sha256": "4cc5d3fb74df6bc9227a4afe4da253327544b2d5f0798ab3bf4114c891237fdb"
+  },
+  "source_digest": "4cc5d3fb74df6bc9227a4afe4da253327544b2d5f0798ab3bf4114c891237fdb",
+  "sources": {
+    "README.md": {
+      "sha256": "4cc5d3fb74df6bc9227a4afe4da253327544b2d5f0798ab3bf4114c891237fdb"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n s d : ℕ), 1 ≤ n → 1 ≤ s → 1 ≤ d →\n  ∀ j : Fin (n + 1),\n  let m := n + 1\n  let CircularRow := Fin s → Fin (n + 1)\n  let LinearRow := Fin s → Fin n\n  let CircularPreference := Fin n → CircularRow\n  let LinearPreference := Fin n → LinearRow\n  let distance : ℕ → ℕ → ℕ := fun fromSpot toSpot =>\n    (toSpot + m - fromSpot) % m\n  let circularChoices : CircularRow → List ℕ := fun row =>\n    (List.ofFn row).map fun p => p.val\n  let linearRank : Fin n → ℕ := fun p => p.val + 1\n  let linearChoices : LinearRow → List ℕ := fun row =>\n    (List.ofFn row).map linearRank\n  let firstChoice : List ℕ → ℕ := fun picks => picks.head?.getD 0\n  let lastChoice : List ℕ → ℕ := fun picks => picks.getLast?.getD 0\n  let successive : List ℕ → List (ℕ × ℕ) := fun picks =>\n    picks.zip picks.tail\n  let circularAdmissible : CircularRow → Prop := fun row =>\n    let gaps := (successive (circularChoices row)).map (fun pair =>\n      distance pair.1 pair.2)\n    (∀ g ∈ gaps, d ≤ g) ∧ gaps.sum + d ≤ m\n  let linearAdmissible : LinearRow → Prop := fun row =>\n    ∀ pair ∈ successive (linearChoices row), pair.1 + d ≤ pair.2\n  let returnGap : LinearRow → Prop := fun row =>\n    let picks := linearChoices row\n    lastChoice picks + d ≤ firstChoice picks + m\n  let run : List (List ℕ) → List (Option ℕ) := fun queues =>\n    queues.foldl (fun trace attempts =>\n      trace ++ [attempts.find? (fun p => !(trace.contains (some p)))]) []\n  let circularRun : CircularPreference → List (Option ℕ) := fun prefs =>\n    run (List.ofFn (fun i : Fin n =>\n      let picks := circularChoices (prefs i)\n      picks ++ (List.range m).map (fun offset => (lastChoice picks + offset) % m)))\n  let linearRun : LinearPreference → List (Option ℕ) := fun prefs =>\n    run (List.ofFn (fun i : Fin n =>\n      let picks := linearChoices (prefs i)\n      picks ++ (List.range (n + 1 - lastChoice picks)).map\n        (fun offset => lastChoice picks + offset)))\n  let conditioned : CircularPreference → Prop := fun prefs =>\n    (∀ i, circularAdmissible (prefs i)) ∧\n      none ∉ circularRun prefs ∧ some j.val ∉ circularRun prefs\n  let tuplesAvoidCut : CircularPreference → Prop := fun prefs =>\n    ∀ i : Fin n,\n      let ranks := (circularChoices (prefs i)).map (distance j.val)\n      (∀ r ∈ ranks, 0 < r) ∧\n      (∀ pair ∈ successive ranks, pair.1 < pair.2)\n  let sweepsAvoidCut : CircularPreference → Prop := fun prefs =>\n    let landings := circularRun prefs\n    ∀ i : Fin n,\n      let picks := circularChoices (prefs i)\n      (∀ p ∈ picks, some p ∈ landings.take i.val) →\n      ∃ landing : ℕ,\n        (landings[i.val]?).getD none = some landing ∧\n        distance j.val (lastChoice picks) ≤ distance j.val landing\n  let avoidsCut : CircularPreference → Prop := fun prefs =>\n    conditioned prefs ∧ tuplesAvoidCut prefs ∧ sweepsAvoidCut prefs\n  let parksOnStreet : LinearPreference → Prop := fun prefs =>\n    (∀ i, linearAdmissible (prefs i)) ∧ none ∉ linearRun prefs\n  let fitsCircle : LinearPreference → Prop := fun prefs =>\n    ∀ i, returnGap (prefs i)\n  let lift : LinearPreference → CircularPreference := fun prefs i t =>\n    ⟨(j.val + linearRank (prefs i t)) % m, Nat.mod_lt _ (Nat.zero_lt_succ n)⟩\n  let landsAt : Equiv.Perm (Fin n) → Fin n → LinearRow → Prop :=\n    fun perm i row =>\n      let picks := linearChoices row\n      let spot := linearRank (perm i)\n      let occupied : ℕ → Prop := fun p =>\n        ∃ k : Fin n, k.val < i.val ∧ p = linearRank (perm k)\n      (spot ∈ picks ∧ ∀ p ∈ picks, p < spot → occupied p) ∨\n      ((∀ p ∈ picks, occupied p) ∧ lastChoice picks ≤ spot ∧\n        ∀ p : ℕ, lastChoice picks ≤ p → p < spot → occupied p)\n  let permutationCount : (LinearRow → Prop) → ℕ := fun filter =>\n    Finset.sum (Finset.univ : Finset (Equiv.Perm (Fin n))) (fun perm =>\n      Finset.prod (Finset.univ : Finset (Fin n)) (fun i =>\n        Nat.card {row : LinearRow // linearAdmissible row ∧ filter row ∧\n          landsAt perm i row}))\n  let circleFormula : ℕ :=\n    if s * d ≤ m then m ^ (n - 1) * (Nat.choose (m - s * d + s - 1) (s - 1)) ^ n\n    else 0\n  let circularCount := Nat.card {prefs : CircularPreference // conditioned prefs}\n  let noncrossingCount := Nat.card {prefs : CircularPreference // avoidsCut prefs}\n  let linearCount := Nat.card {prefs : LinearPreference // parksOnStreet prefs}\n  let cutFormula := permutationCount returnGap\n  let linearFormula := permutationCount (fun _ => True)\n  (∀ prefs, avoidsCut prefs ↔ conditioned prefs ∧ tuplesAvoidCut prefs) ∧\n  Function.Injective lift ∧\n  (∀ prefs, avoidsCut prefs ↔\n    ∃ street, parksOnStreet street ∧ fitsCircle street ∧ lift street = prefs) ∧\n  (∀ street, parksOnStreet street → fitsCircle street →\n    (circularRun (lift street)).map (fun spot => spot.map (distance j.val)) =\n      linearRun street) ∧\n  circularCount = circleFormula ∧\n  noncrossingCount = cutFormula ∧\n  linearCount = linearFormula ∧\n  (circularCount : ℤ) - (noncrossingCount : ℤ) = (circleFormula : ℤ) - (cutFormula : ℤ) ∧\n  (circularCount : ℤ) - (linearCount : ℤ) = (circleFormula : ℤ) - (linearFormula : ℤ) ∧\n  (n = 3 → s = 2 → d = 1 →\n    circularCount = 432 ∧ noncrossingCount = 24 ∧ linearCount = 24)\n",
+    "state": "preparing",
+    "target_digest": "0d36376910ba5b549f9de84aeb28b0c2b3489dd6b161141c380d241380abd0a7"
+  },
+  "target_id": "proposition"
+}
