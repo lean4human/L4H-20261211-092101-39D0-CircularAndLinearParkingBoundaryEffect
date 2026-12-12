@@ -49,12 +49,12 @@ def wishpool_target_prop : Prop :=
       (∀ r ∈ ranks, 0 < r) ∧
       (∀ pair ∈ successive ranks, pair.1 < pair.2)
   let sweepsAvoidCut : CircularPreference → Prop := fun prefs =>
-    let trace := circularRun prefs
+    let landings := circularRun prefs
     ∀ i : Fin n,
       let picks := circularChoices (prefs i)
-      (∀ p ∈ picks, some p ∈ trace.take i.val) →
+      (∀ p ∈ picks, some p ∈ landings.take i.val) →
       ∃ landing : ℕ,
-        (trace[i.val]?).getD none = some landing ∧
+        (landings[i.val]?).getD none = some landing ∧
         distance j.val (lastChoice picks) ≤ distance j.val landing
   let avoidsCut : CircularPreference → Prop := fun prefs =>
     conditioned prefs ∧ tuplesAvoidCut prefs ∧ sweepsAvoidCut prefs
